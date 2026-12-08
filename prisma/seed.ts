@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { DonationMethod, PrismaClient } from "../src/generated/prisma/client";
+import { DonationMethod, PrismaClient, Role } from "../src/generated/prisma/client";
+import { hashPassword } from "../src/lib/auth/password";
 import {
   CAMPAIGNS,
   CITIES,
@@ -25,6 +26,44 @@ function daysAgo(days: number): Date {
   const date = new Date(Date.now() - days * DAY_MS);
   date.setUTCHours(0, 0, 0, 0);
   return date;
+}
+
+/**
+ * Demo users. Passwords come from the environment; the fallback is only allowed
+ * outside production so a real deployment can't end up with a known password.
+ */
+function seedPassword(name: string): string {
+  const value = process.env[name];
+  if (value) return value;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(`${name} must be set when seeding a production database`);
+  }
+  return "demo-password";
+}
+
+async function seedUsers() {
+  const users = [
+    {
+      email: "admin@example.com",
+      name: "Alex Admin",
+      role: Role.ADMIN,
+      env: "SEED_ADMIN_PASSWORD",
+    },
+    {
+      email: "viewer@example.com",
+      name: "Val Viewer",
+      role: Role.VIEWER,
+      env: "SEED_VIEWER_PASSWORD",
+    },
+  ];
+  for (const user of users) {
+    const passwordHash = await hashPassword(seedPassword(user.env));
+    await db.user.upsert({
+      where: { email: user.email },
+      update: { passwordHash, role: user.role },
+      create: { email: user.email, name: user.name, role: user.role, passwordHash },
+    });
+  }
 }
 
 async function seedContacts() {
@@ -85,6 +124,7 @@ async function seedContacts() {
 }
 
 async function main() {
+  await seedUsers();
   await seedContacts();
   const [contacts, donations] = await Promise.all([db.contact.count(), db.donation.count()]);
   console.log(`Seeded ${contacts} contacts and ${donations} donations.`);
