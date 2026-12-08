@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { NavLink } from "@/components/nav-link";
+import { MainNav } from "@/components/main-nav";
 import { requireUser } from "@/lib/auth/session";
 import { logout } from "../login/actions";
 
@@ -33,13 +33,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 
       <aside className="bg-evergreen flex shrink-0 flex-col gap-6 px-4 py-5 md:w-60 md:py-8">
         <p className="px-3 font-serif text-xl text-white">Mini CRM</p>
-        <nav aria-label="Main" className="flex-1">
-          <ul className="flex gap-1 md:flex-col">
-            <li>
-              <NavLink href="/dashboard">Dashboard</NavLink>
-            </li>
-          </ul>
-        </nav>
+        <MainNav />
         <Suspense fallback={<div className="h-24" />}>
           <CurrentUserPanel />
         </Suspense>
