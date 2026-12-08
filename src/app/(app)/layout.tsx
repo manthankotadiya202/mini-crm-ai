@@ -6,10 +6,12 @@ import { logout } from "../login/actions";
 async function CurrentUserPanel() {
   const user = await requireUser();
   return (
-    <div className="border-t border-white/15 pt-4 text-sm text-white">
-      <p className="font-medium">{user.name}</p>
-      <p className="text-white/75">{user.role === "ADMIN" ? "Admin" : "Viewer (read only)"}</p>
-      <form action={logout} className="mt-3">
+    <div className="flex items-center justify-between gap-3 border-t border-white/15 pt-3 text-sm text-white md:block md:pt-4">
+      <div>
+        <p className="font-medium">{user.name}</p>
+        <p className="text-white/75">{user.role === "ADMIN" ? "Admin" : "Viewer (read only)"}</p>
+      </div>
+      <form action={logout} className="md:mt-3">
         <button
           type="submit"
           className="rounded-md border border-white/30 px-3 py-1.5 text-white hover:bg-white/10"
@@ -34,7 +36,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <aside className="bg-evergreen flex shrink-0 flex-col gap-6 px-4 py-5 md:w-60 md:py-8">
         <p className="px-3 font-serif text-xl text-white">Mini CRM</p>
         <MainNav />
-        <Suspense fallback={<div className="h-24" />}>
+        <Suspense fallback={<div className="h-12 md:h-24" />}>
           <CurrentUserPanel />
         </Suspense>
       </aside>

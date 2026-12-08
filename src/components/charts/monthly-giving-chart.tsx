@@ -29,10 +29,10 @@ export function MonthlyGivingChart({ months }: { months: MonthTotal[] }) {
   const activeMonth = active === null ? null : months[active];
 
   return (
-    <div className="relative">
+    <div className="relative overflow-x-auto">
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="h-auto w-full"
+        className="h-auto w-full min-w-[520px]"
         role="group"
         aria-label="Donations received per month for the last 12 months. Use the table below for exact values."
       >
@@ -51,7 +51,7 @@ export function MonthlyGivingChart({ months }: { months: MonthTotal[] }) {
               y={y(tick)}
               dy="0.35em"
               textAnchor="end"
-              fontSize={12}
+              fontSize={13}
               fill={CHART.axisText}
             >
               {compactDollars(tick)}
@@ -106,14 +106,14 @@ export function MonthlyGivingChart({ months }: { months: MonthTotal[] }) {
                   x={cx}
                   y={top - 8}
                   textAnchor="middle"
-                  fontSize={12}
+                  fontSize={13}
                   fontWeight={600}
                   fill="#1c2321"
                 >
                   {compactDollars(month.totalCents)}
                 </text>
               ) : null}
-              <text x={cx} y={HEIGHT - 8} textAnchor="middle" fontSize={12} fill={CHART.axisText}>
+              <text x={cx} y={HEIGHT - 8} textAnchor="middle" fontSize={13} fill={CHART.axisText}>
                 {month.label}
               </text>
             </g>
