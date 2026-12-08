@@ -27,4 +27,8 @@ npm run format
 npm run lint
 npm run typecheck
 npm test
+
+# end-to-end and accessibility tests (needs a seeded database and a build)
+npm run build
+npm run test:e2e
 ```
