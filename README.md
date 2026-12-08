@@ -127,12 +127,11 @@ npm run test:e2e    # end-to-end + accessibility (Playwright + axe), needs a see
 
 ## Deployment
 
-The app is a standard Next.js app with a Postgres database. On **Vercel**:
+The live demo runs on **Vercel** with a **Neon Postgres** database added through the Vercel Marketplace.
 
-1. Create a Postgres database (Neon, Supabase or Vercel Postgres) and set `DATABASE_URL`.
-2. Set `SEED_ADMIN_PASSWORD`, `SEED_VIEWER_PASSWORD` and, if you want a model, the `AI_*` variables.
-3. Deploy. The `vercel-build` script runs `prisma migrate deploy` before `next build`, so migrations are applied on every release.
-4. Run `npm run db:seed` once against the database for demo data. Set `NEXT_PUBLIC_DEMO_MODE=true` to show the demo logins on the sign-in page.
+1. Import the repo into Vercel and connect a Neon database to the project. The integration sets `DATABASE_URL` (pooled, used by the app) and `DATABASE_URL_UNPOOLED` (direct, used for migrations).
+2. Add `SEED_ADMIN_PASSWORD` and `SEED_VIEWER_PASSWORD`. For a public demo, also add `NEXT_PUBLIC_DEMO_MODE=true` and `SEED_ON_DEPLOY=true`.
+3. Deploy. `scripts/vercel-build.sh` runs `prisma migrate deploy`, loads the demo data if `SEED_ON_DEPLOY=true`, and then runs `next build`. Every push to `main` deploys again.
 
 `/api/health` returns `200` when the app can reach the database, for uptime checks.
 
