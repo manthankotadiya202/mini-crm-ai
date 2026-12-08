@@ -24,6 +24,7 @@ test("dashboard shows totals, a chart with a table view and follow-ups", async (
 
 test("chart months can be reached with the keyboard and show a tooltip", async ({ page }) => {
   await page.goto("/dashboard");
+  await page.waitForLoadState("networkidle");
   // Real keyboard path: focus the table toggle, then Shift+Tab back into the chart.
   await page.getByText("Show as table").focus();
   await page.keyboard.press("Shift+Tab");
