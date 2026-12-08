@@ -1,0 +1,140 @@
+// Data model for the CRM.
+// Money is always stored as integer cents (amountCents) to avoid floating point errors.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  VIEWER
+}
+
+enum InsightPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum InsightSource {
+  MODEL
+  RULES
+}
+
+enum DonationMethod {
+  CARD
+  CHEQUE
+  CASH
+  BANK_TRANSFER
+  OTHER
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         Role      @default(VIEWER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+  notes        Note[]
+}
+
+/// Server-side sessions. `id` is a SHA-256 hash of the cookie token,
+/// so a database leak does not expose usable session tokens.
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Contact {
+  id           String          @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String?         @unique
+  phone        String?
+  organization String?
+  city         String?
+  /// Contacts are archived instead of deleted so donation history is kept.
+  archivedAt   DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  donations    Donation[]
+  notes        Note[]
+  tags         ContactTag[]
+  insight      ContactInsight?
+
+  @@index([lastName, firstName])
+}
+
+model Tag {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  createdAt DateTime     @default(now())
+  contacts  ContactTag[]
+}
+
+model ContactTag {
+  contactId String
+  tagId     String
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([contactId, tagId])
+  @@index([tagId])
+}
+
+model Donation {
+  id          String         @id @default(cuid())
+  contactId   String
+  amountCents Int
+  currency    String         @default("CAD") @db.Char(3)
+  receivedOn  DateTime       @db.Date
+  method      DonationMethod @default(CARD)
+  campaign    String?
+  createdAt   DateTime       @default(now())
+  /// Restrict: a contact with donations cannot be hard-deleted by accident.
+  contact     Contact        @relation(fields: [contactId], references: [id], onDelete: Restrict)
+
+  @@index([contactId, receivedOn])
+  @@index([receivedOn])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  contactId String
+  authorId  String?
+  body      String
+  createdAt DateTime @default(now())
+  contact   Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([contactId, createdAt])
+}
+
+/// Latest generated summary for a contact. `inputHash` lets us skip regenerating
+/// when the giving history and notes haven't changed.
+model ContactInsight {
+  id        String          @id @default(cuid())
+  contactId String          @unique
+  summary   String
+  nextStep  String
+  priority  InsightPriority
+  source    InsightSource
+  model     String?
+  inputHash String
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  contact   Contact         @relation(fields: [contactId], references: [id], onDelete: Cascade)
+}

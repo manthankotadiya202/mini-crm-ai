@@ -12,10 +12,30 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  DATABASE_URL: postgresql://crm:crm@localhost:5432/crm
+  SHADOW_DATABASE_URL: postgresql://crm:crm@localhost:5432/crm_shadow
+
 jobs:
   checks:
-    name: Lint, typecheck, unit tests, build
+    name: Lint, typecheck, unit tests, migrations, build
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: crm
+          POSTGRES_PASSWORD: crm
+          POSTGRES_DB: crm
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U crm"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - uses: actions/checkout@v4
 
@@ -29,4 +49,67 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+
+      - name: Create shadow database
+        run: PGPASSWORD=crm psql -h localhost -U crm -d crm -c "CREATE DATABASE crm_shadow;"
+
+      - name: Check migrations match the schema
+        run: npm run db:check
+
+      - name: Apply migrations and seed
+        run: |
+          npm run db:deploy
+          npm run db:seed
+
       - run: npm run build
+
+  e2e:
+    name: End-to-end and accessibility tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: crm
+          POSTGRES_PASSWORD: crm
+          POSTGRES_DB: crm
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U crm"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Apply migrations and seed
+        run: |
+          npm run db:deploy
+          npm run db:seed
+
+      - run: npm run build
+
+      - name: Run Playwright
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
