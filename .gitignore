@@ -37,9 +37,8 @@ next-env.d.ts
 # generated
 /src/generated/
 
-# editor / local tool files
+# editor files, and the AGENTS.md that `next dev` writes
 .idea/
 .vscode/*
 !.vscode/extensions.json
 AGENTS.md
-CLAUDE.md
