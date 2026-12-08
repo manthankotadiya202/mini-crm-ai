@@ -4,6 +4,8 @@ A contact and donor CRM for small nonprofits. Staff can keep track of supporters
 
 Built with **Next.js 16 (App Router), TypeScript, PostgreSQL + Prisma, Tailwind CSS**, tested with **Vitest** and **Playwright + axe**, and checked on every pull request by **GitHub Actions**.
 
+**Live demo: [mini-crm-ai.vercel.app](https://mini-crm-ai.vercel.app)**. Sign in as `admin@example.com` or `viewer@example.com` with the password `demo-password`.
+
 ![Dashboard](docs/screenshots/dashboard.png)
 
 ## Features
