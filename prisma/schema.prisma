@@ -15,6 +15,17 @@ enum Role {
   VIEWER
 }
 
+enum InsightPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum InsightSource {
+  MODEL
+  RULES
+}
+
 enum DonationMethod {
   CARD
   CHEQUE
@@ -48,20 +59,21 @@ model Session {
 }
 
 model Contact {
-  id           String       @id @default(cuid())
+  id           String          @id @default(cuid())
   firstName    String
   lastName     String
-  email        String?      @unique
+  email        String?         @unique
   phone        String?
   organization String?
   city         String?
   /// Contacts are archived instead of deleted so donation history is kept.
   archivedAt   DateTime?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
   donations    Donation[]
   notes        Note[]
   tags         ContactTag[]
+  insight      ContactInsight?
 
   @@index([lastName, firstName])
 }
@@ -109,4 +121,20 @@ model Note {
   author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([contactId, createdAt])
+}
+
+/// Latest generated summary for a contact. `inputHash` lets us skip regenerating
+/// when the giving history and notes haven't changed.
+model ContactInsight {
+  id        String          @id @default(cuid())
+  contactId String          @unique
+  summary   String
+  nextStep  String
+  priority  InsightPriority
+  source    InsightSource
+  model     String?
+  inputHash String
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  contact   Contact         @relation(fields: [contactId], references: [id], onDelete: Cascade)
 }

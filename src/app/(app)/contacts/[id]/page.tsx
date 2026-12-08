@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DonationForm } from "@/components/contacts/donation-form";
 import { GivingTimeline } from "@/components/contacts/giving-timeline";
+import { InsightPanel } from "@/components/contacts/insight-panel";
 import { NoteForm } from "@/components/contacts/note-form";
 import { TagPicker } from "@/components/contacts/tag-picker";
 import { LinkButton } from "@/components/link-button";
@@ -10,6 +11,7 @@ import { TagBadge } from "@/components/tag-badge";
 import { can } from "@/lib/auth/permissions";
 import { requireUser } from "@/lib/auth/session";
 import { getContact, listTags } from "@/lib/contacts/queries";
+import { getSavedInsight } from "@/lib/insights/service";
 import { DONATION_METHOD_LABELS, todayIsoDate } from "@/lib/contacts/schemas";
 import { buildTimeline } from "@/lib/contacts/timeline";
 import { formatDay, fullName } from "@/lib/format";
@@ -25,7 +27,12 @@ const METHOD_OPTIONS = Object.entries(DONATION_METHOD_LABELS).map(([value, label
 
 export default async function ContactPage({ params }: PageProps<"/contacts/[id]">) {
   const { id } = await params;
-  const [user, contact, allTags] = await Promise.all([requireUser(), getContact(id), listTags()]);
+  const [user, contact, allTags, insight] = await Promise.all([
+    requireUser(),
+    getContact(id),
+    listTags(),
+    getSavedInsight(id),
+  ]);
   if (!contact) notFound();
 
   const isAdmin = can(user.role, "contacts:write");
@@ -97,6 +104,8 @@ export default async function ContactPage({ params }: PageProps<"/contacts/[id]"
         </section>
 
         <aside className="space-y-8">
+          <InsightPanel contactId={contact.id} insight={insight} />
+
           <section
             aria-labelledby="details-heading"
             className="border-line bg-surface rounded-md border p-5"
