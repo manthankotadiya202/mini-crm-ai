@@ -17,7 +17,7 @@ These are the rules I follow when making changes. They keep the codebase small, 
 - **Validate at the boundary.** Every form and server action parses its input with a schema before touching the database.
 - **Check permissions on the server.** Hiding a button is not access control. Every mutation checks the user's role.
 - **No personal data in logs.** Use the logger in `src/lib/logger.ts`, which redacts emails, phone numbers and known personal fields.
-- **Database changes go through migrations.** Edit `prisma/schema.prisma`, then run `npx prisma migrate dev --name <change>` and commit the generated migration.
+- **Database changes go through migrations.** Edit `prisma/schema.prisma`, run `npm run db:migrate -- --name <change>`, and commit the generated migration. CI runs `npm run db:check` to make sure the migrations and the schema never drift apart.
 - **Accessible by default.** Every input has a label, everything works with a keyboard, and colour is never the only signal.
 
 ## Local checks
